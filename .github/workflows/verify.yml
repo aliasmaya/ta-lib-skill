@@ -1,0 +1,43 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"        # Mondays: catch a new TA-Lib release changing the function set
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install TA-Lib
+        run: pip install --disable-pip-version-check TA-Lib numpy pandas
+
+      - name: Report versions
+        run: |
+          python -c "import talib; print('talib', talib.__version__, '| C', talib.__ta_version__, '|', len(talib.get_functions()), 'functions')"
+
+      - name: Static coverage (no talib needed)
+        run: python scripts/verify_coverage.py
+
+      - name: Coverage against the installed build
+        run: python scripts/verify_coverage.py --live
+
+      - name: Call every function once
+        run: python scripts/verify_coverage.py --live --run
+
+      - name: Documented behaviours
+        run: python scripts/selftest.py

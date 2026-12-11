@@ -1,5 +1,7 @@
 # ta-lib-skill
 
+[![verify](https://github.com/aliasmaya/ta-lib-skill/actions/workflows/verify.yml/badge.svg)](https://github.com/aliasmaya/ta-lib-skill/actions/workflows/verify.yml)
+
 An **agent skill** that teaches an AI coding agent to use TA-Lib correctly: it documents all **252** technical
 indicators and candlestick patterns that [TA-Lib](https://ta-lib.org/functions/) ships, classified exactly the way
 TA-Lib classifies them, with the Python `talib` wrapper's real signatures, defaults and gotchas attached to every
@@ -183,6 +185,9 @@ $ python3 scripts/selftest.py
 
 `verify_coverage.py --live` also compares `talib.get_function_groups()` against the catalog, so a future release
 that adds or moves a function is reported instead of silently missed.
+
+CI runs all four steps on Python 3.10 and 3.13 for every push, and weekly against whatever `pip` resolves — that
+Monday run is what tells you TA-Lib shipped a release this catalog does not describe yet.
 
 ## Where this contradicts the upstream stub
 
