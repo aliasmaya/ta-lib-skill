@@ -215,6 +215,18 @@ def t_flat_rsi():
     return "unchanged input -> RSI 50 (0 up to TA-Lib 0.8.1)"
 
 
+def t_compatibility_is_inert():
+    """set_compatibility is a legacy no-op in 0.8.4: it never changes a value."""
+    x = np.linspace(100, 120, 60)
+    base = talib.EMA(x, 10)
+    for v in (1, 2, 99):
+        talib.set_compatibility(v)
+        assert talib.get_compatibility() == 0, f"get_compatibility() returned {talib.get_compatibility()} after set({v})"
+        assert np.array_equal(talib.EMA(x, 10), base, equal_nan=True), f"set_compatibility({v}) changed EMA"
+    talib.set_compatibility(0)
+    return "set_compatibility accepted but inert; get_compatibility() stays 0"
+
+
 def t_domain_nan():
     assert np.isnan(talib.ACOS(np.full(10, 100.0))).all(), "ACOS outside [-1,1] did not give NaN"
     return "ACOS outside [-1,1] -> NaN, as the documentation says"
@@ -241,6 +253,7 @@ def main(argv=None):
         ("unstable period", t_unstable_period),
         ("settings guard", t_settings_guard),
         ("RSI on flat input", t_flat_rsi),
+        ("compatibility setting", t_compatibility_is_inert),
         ("out-of-domain NaN", t_domain_nan),
     ]:
         check(title, fn)

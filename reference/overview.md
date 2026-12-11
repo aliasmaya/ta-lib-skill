@@ -94,14 +94,13 @@ n = talib.RSI.lookback(14)                  # 14 -> out[:n] is NaN
 - `talib.X.lookback(*params)` is authoritative. Do not derive warm-ups from formulas — unstable periods,
   candle averaging and MA type all change it.
 
-## Battery limits the agents get wrong
+## C-library limits that silently corrupt results
 
 | Limit | Rule |
 | :-- | :-- |
 | NaN / ±Inf input | Not detected in batch calls. Clean or split the series first, or every later value is undefined. |
 | Range | Tested over ±3e37 (`TA_REAL_MIN`..`TA_REAL_MAX`); overflow is not detected. |
-| Input signs | Each input declares `positive`/`negative`/`zero`; nothing enforces it — an oscillator passed to a
-  positive-only input "succeeds" meaninglessly. |
+| Input signs | Each input declares `positive`/`negative`/`zero`; nothing enforces it — an oscillator passed to a positive-only input "succeeds" meaninglessly. |
 | Too little data | Not an error: a successful call with 0 values. Test the count, not the begin index. |
 | Buffer overlap | In C, never overlap in/out except exactly. In Python, arrays are copied — not an issue. |
 
@@ -121,7 +120,7 @@ no call running, no stream open). ta-lib-python 0.8.4 documents no candle-setter
 | :-- | :-- |
 | `talib.set_unstable_period(id, value)` / `get_unstable_period(id)` | Warm-up bars dropped; id `'ALL'` or a name like `'RSI'`. |
 | `talib.UNSTABLE_AUTO_PREC_4` / `_8` | Auto levels computed from each call's parameters. |
-| `talib.set_compatibility(mode)` / `get_compatibility()` | Legacy MetaStock-compatible behaviour. Rarely needed; confirm the accepted values with `help()` in your build. |
+| `talib.set_compatibility(v)` / `get_compatibility()` | Kept for legacy API compatibility. In 0.8.4 the setter accepts any int but `get_compatibility()` always reads back `0` and no output changes — MetaStock mode was superseded. |
 
 The EMA-family *first-bar seed* variant, documented for C/Rust/Java/C#/TypeScript/Go, has no Python setter in
 0.8.4: `talib` gets the default SMA-seeded EMA. Any of these settings may change computed values, so pin the
@@ -134,6 +133,18 @@ inputs/outputs, every parameter with its C name, Python keyword, type, default a
 stability, the TA-Lib version it appeared in, flags, formula, and the official caveats.
 
 Machine-readable: [`catalog.json`](catalog.json) holds all 252 records (`scripts/catalog.py` queries it).
+
+## Provenance and license
+
+Descriptions, parameters, defaults, ranges, formulas, caveats, output values and stability classes are copied
+from TA-Lib's own documentation at <https://ta-lib.org/functions/> (built from the `main` branch, retrieved
+2026-12-12). Python signatures and wrapper behaviour come from `ta-lib-python` 0.8.4 — `talib/_func.pxi`
+(compiled, authoritative), `talib/_ta_lib.pyi` (stub, wrong for ACCBANDS, HT_TRENDMODE, OBV and `MA_Type`),
+`talib/__init__.py` and `CHANGELOG` — and from executing the installed wheel. Where the stub disagrees with the
+compiled source, the compiled source wins and the disagreement is noted on the function.
+
+This skill is BSD-3-Clause (© 2026 LEO WONG); TA-Lib is BSD-3-Clause (© 1999–2026 Mario Fortier) and
+ta-lib-python is BSD-2-Clause. See `NOTICE.md` in the repository root for the full notices.
 
 ## Regenerating this catalog
 

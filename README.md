@@ -156,7 +156,7 @@ ta-lib-skill/
 └── scripts/
     ├── catalog.py              offline lookup (no talib needed)
     ├── verify_coverage.py      catalog vs. website counts; --live [--run] vs. the installed build
-    └── selftest.py             16 behavioural assertions the skill makes about the wrapper
+    └── selftest.py             17 behavioural assertions the skill makes about the wrapper
 ```
 
 ## Verification
@@ -180,7 +180,7 @@ note:  smoke run: 250 ok, 0 all-NaN, 0 failing
 OK — no discrepancies
 
 $ python3 scripts/selftest.py
-16/16 documented behaviours hold
+17/17 documented behaviours hold
 ```
 
 `verify_coverage.py --live` also compares `talib.get_function_groups()` against the catalog, so a future release
